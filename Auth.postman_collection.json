@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "Dynamic Survey Auth",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "register",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account\": \"{{account}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"Postman 測試\",\n  \"phone\": \"0900000000\",\n  \"email\": \"{{account}}@example.com\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"account\",pm.environment.get(\"testAccount\") || \"pm\"+Date.now());",
+              "pm.variables.set(\"password\",pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "const r=pm.response.json(); pm.test(\"success\",()=>pm.expect(r.success).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "login",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account\": \"{{account}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const r=pm.response.json(); pm.test(\"success\",()=>pm.expect(r.success).to.eql(true));",
+              "pm.test(\"account and JWT\",()=>{pm.expect(r.data.account).to.eql(pm.variables.get(\"account\"));pm.expect(r.data.token).to.be.a(\"string\").and.not.empty;});pm.variables.set(\"token\",r.data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "me",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const r=pm.response.json(); pm.test(\"success\",()=>pm.expect(r.success).to.eql(true));",
+              "pm.test(\"authenticated account\",()=>pm.expect(r.data).to.eql(pm.variables.get(\"account\")));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

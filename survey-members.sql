@@ -1,0 +1,1 @@
+ALTER TABLE quiz_user ADD enabled BOOLEAN NOT NULL DEFAULT TRUE, ADD session_version INT NOT NULL DEFAULT 0;

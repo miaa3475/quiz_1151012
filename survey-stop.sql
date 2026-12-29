@@ -1,0 +1,1 @@
+ALTER TABLE quiz ADD COLUMN stopped_at DATETIME NULL;

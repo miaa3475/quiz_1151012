@@ -1,0 +1,48 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.2.1'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+
+java {
+   sourceCompatibility = '21'
+   targetCompatibility = '21'
+	}
+	
+	
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	// Spring Boot Web / JPA / Validation / Security
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	// MySQL JDBC 驅動程式
+	implementation 'com.mysql:mysql-connector-j'
+	// Lombok：修正原本只寫 implementation 缺少編譯期處理器的問題，Java 21 需同時設定 compileOnly 與 annotationProcessor
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	// Argon2PasswordEncoder 所需之 BouncyCastle 密碼學套件
+	implementation 'org.bouncycastle:bcprov-jdk18on:1.78.1'
+	// JWT (JJWT 0.13.0)
+	implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
+	// 測試依賴
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'com.h2database:h2'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+

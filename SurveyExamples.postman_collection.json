@@ -1,0 +1,140 @@
+{
+  "info": {
+    "name": "三份測試問卷",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "modPassword",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "管理員登入",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"account\":\"mod\",\"password\":\"{{modPassword}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.response.json().data?.token) {pm.execution.setNextRequest(null);throw Error('登入失敗')}",
+              "pm.variables.set('token',pm.response.json().data.token);",
+              "const d=new Date(); const day=()=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');pm.variables.set('start',day());d.setDate(d.getDate()+7);pm.variables.set('end',day());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "【測試】程式設計課程回饋",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/surveys/save",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"【測試】程式設計課程回饋\",\n  \"description\": \"想了解你在課堂上的學習體驗，作為下次安排實作練習的參考。\",\n  \"published\": true,\n  \"questions\": [\n    {\n      \"type\": \"Q\",\n      \"questName\": \"目前的上課速度對你來說如何？\",\n      \"need\": true,\n      \"options\": [\n        {\n          \"optionName\": \"太快\"\n        },\n        {\n          \"optionName\": \"稍快\"\n        },\n        {\n          \"optionName\": \"剛好\"\n        },\n        {\n          \"optionName\": \"稍慢\"\n        },\n        {\n          \"optionName\": \"太慢\"\n        }\n      ]\n    },\n    {\n      \"type\": \"M\",\n      \"questName\": \"哪些主題希望增加實作時間？\",\n      \"need\": true,\n      \"options\": [\n        {\n          \"optionName\": \"Angular 畫面設計\"\n        },\n        {\n          \"optionName\": \"Spring Boot API\"\n        },\n        {\n          \"optionName\": \"MySQL 資料庫\"\n        },\n        {\n          \"optionName\": \"前後端串接\"\n        },\n        {\n          \"optionName\": \"測試與除錯\"\n        }\n      ]\n    },\n    {\n      \"type\": \"T\",\n      \"questName\": \"如果下次能多示範一個例子，你想看什麼？\",\n      \"need\": false,\n      \"options\": []\n    }\n  ],\n  \"start\": \"{{start}}\",\n  \"end\": \"{{end}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"問卷已發布\",()=>pm.expect(pm.response.json().success).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "【測試】日常通勤體驗",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/surveys/save",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"【測試】日常通勤體驗\",\n  \"description\": \"請依最近一週的通勤經驗作答，了解大家的交通選擇與需求。\",\n  \"published\": true,\n  \"questions\": [\n    {\n      \"type\": \"Q\",\n      \"questName\": \"你最常使用哪種通勤方式？\",\n      \"need\": true,\n      \"options\": [\n        {\n          \"optionName\": \"步行\"\n        },\n        {\n          \"optionName\": \"自行車\"\n        },\n        {\n          \"optionName\": \"公車或捷運\"\n        },\n        {\n          \"optionName\": \"機車\"\n        },\n        {\n          \"optionName\": \"汽車\"\n        },\n        {\n          \"optionName\": \"無須通勤\"\n        },\n        {\n          \"optionName\": \"其他\"\n        }\n      ]\n    },\n    {\n      \"type\": \"M\",\n      \"questName\": \"選擇交通方式時，你會考慮哪些因素？\",\n      \"need\": true,\n      \"options\": [\n        {\n          \"optionName\": \"車程時間\"\n        },\n        {\n          \"optionName\": \"交通費用\"\n        },\n        {\n          \"optionName\": \"安全性\"\n        },\n        {\n          \"optionName\": \"天氣\"\n        },\n        {\n          \"optionName\": \"轉乘便利性\"\n        },\n        {\n          \"optionName\": \"舒適度\"\n        }\n      ]\n    },\n    {\n      \"type\": \"T\",\n      \"questName\": \"哪項改變會讓你的通勤更輕鬆？\",\n      \"need\": false,\n      \"options\": []\n    }\n  ],\n  \"start\": \"{{start}}\",\n  \"end\": \"{{end}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"問卷已發布\",()=>pm.expect(pm.response.json().success).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "【測試】閱讀習慣與選書偏好",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/surveys/save",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"【測試】閱讀習慣與選書偏好\",\n  \"description\": \"分享平常的閱讀方式，幫助規劃下一次讀書會。\",\n  \"published\": true,\n  \"questions\": [\n    {\n      \"type\": \"Q\",\n      \"questName\": \"你最常用哪種方式閱讀？\",\n      \"need\": true,\n      \"options\": [\n        {\n          \"optionName\": \"紙本書\"\n        },\n        {\n          \"optionName\": \"電子書\"\n        },\n        {\n          \"optionName\": \"有聲書\"\n        },\n        {\n          \"optionName\": \"網路文章\"\n        },\n        {\n          \"optionName\": \"平常很少閱讀\"\n        }\n      ]\n    },\n    {\n      \"type\": \"M\",\n      \"questName\": \"你希望讀書會選讀哪些類型？\",\n      \"need\": true,\n      \"options\": [\n        {\n          \"optionName\": \"小說與散文\"\n        },\n        {\n          \"optionName\": \"科學與科技\"\n        },\n        {\n          \"optionName\": \"歷史與文化\"\n        },\n        {\n          \"optionName\": \"生活與旅行\"\n        },\n        {\n          \"optionName\": \"職涯與成長\"\n        },\n        {\n          \"optionName\": \"漫畫與圖像作品\"\n        }\n      ]\n    },\n    {\n      \"type\": \"T\",\n      \"questName\": \"有沒有一本你想推薦的書？歡迎分享書名與理由。\",\n      \"need\": false,\n      \"options\": []\n    }\n  ],\n  \"start\": \"{{start}}\",\n  \"end\": \"{{end}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"問卷已發布\",()=>pm.expect(pm.response.json().success).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
